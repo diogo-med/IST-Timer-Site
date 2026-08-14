@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IST Timer · PET Gat 01</title>
+<meta name="description" content="Cronômetro de sessões de foco e pausa — PET Saúde Digital, Gat 01.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#10151b;
+    --ink-2:#161d25;
+    --panel:#1b232c;
+    --line: rgba(232,238,242,0.08);
+    --text:#e8eef2;
+    --text-dim:#8a96a3;
+    --amber:#f2a93b;
+    --amber-dim: rgba(242,169,59,0.16);
+    --mint:#8fd7c9;
+    --mint-dim: rgba(143,215,201,0.16);
+    --violet:#a99bf0;
+    --violet-dim: rgba(169,155,240,0.16);
+    --danger:#e2604f;
+    --radius:18px;
+    --mode-color: var(--amber);
+    --mode-dim: var(--amber-dim);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 600px at 15% -10%, rgba(242,169,59,0.07), transparent 60%),
+      radial-gradient(900px 700px at 100% 110%, rgba(143,215,201,0.06), transparent 55%),
+      var(--ink);
+    color:var(--text);
+    font-family:'Space Grotesk', system-ui, sans-serif;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:32px 20px 48px;
+  }
+
+  a{color:inherit;}
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .eyebrow .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--mode-color);
+    transition:background .3s ease;
+    box-shadow:0 0 0 3px var(--mode-dim);
+  }
+
+  h1{
+    font-size:clamp(28px, 5vw, 40px);
+    font-weight:700;
+    letter-spacing:-0.02em;
+    margin:0 0 6px;
+  }
+  h1 .unit{ color: var(--mode-color); transition:color .3s ease; }
+
+  .subtitle{
+    color:var(--text-dim);
+    font-size:14px;
+    margin:0 0 36px;
+    text-align:center;
+    max-width:420px;
+    line-height:1.5;
+  }
+
+  header{ display:flex; flex-direction:column; align-items:center; text-align:center; }
+
+  /* Mode tabs */
+  .modes{
+    display:flex;
+    gap:6px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    padding:5px;
+    border-radius:999px;
+    margin-bottom:36px;
+  }
+  .mode-btn{
+    appearance:none;
+    border:none;
+    background:transparent;
+    color:var(--text-dim);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.04em;
+    padding:9px 16px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:background .2s ease, color .2s ease;
+  }
+  .mode-btn:hover{ color:var(--text); }
+  .mode-btn.active{
+    background:var(--mode-color);
+    color:var(--ink);
+    font-weight:600;
+  }
+  .mode-btn:focus-visible, button:focus-visible, input:focus-visible{
+    outline:2px solid var(--mode-color);
+    outline-offset:2px;
+  }
+
+  /* Dial */
+  .dial-wrap{
+    position:relative;
+    width:min(320px, 78vw);
+    height:min(320px, 78vw);
+    margin-bottom:30px;
+  }
+  svg.dial{ width:100%; height:100%; display:block; transform:rotate(-90deg); }
+  .track{ fill:none; stroke:var(--line); stroke-width:3; }
+  .progress{
+    fill:none;
+    stroke:var(--mode-color);
+    stroke-width:3;
+    stroke-linecap:round;
+    transition:stroke-dashoffset .25s linear, stroke .3s ease;
+  }
+  .ticks line{ stroke:var(--line); }
+  .ticks line.major{ stroke:var(--text-dim); }
+
+  .dial-center{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    gap:6px;
+  }
+  .time{
+    font-family:'IBM Plex Mono', monospace;
+    font-variant-numeric:tabular-nums;
+    font-weight:600;
+    font-size:clamp(44px, 11vw, 60px);
+    letter-spacing:0.01em;
+    line-height:1;
+    font-feature-settings:"tnum";
+  }
+  .state-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--mode-color);
+    transition:color .3s ease;
+  }
+
+  /* Controls */
+  .controls{
+    display:flex;
+    gap:14px;
+    margin-bottom:34px;
+  }
+  .btn{
+    appearance:none;
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--text);
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding:13px 26px;
+    border-radius:12px;
+    cursor:pointer;
+    transition:transform .12s ease, background .2s ease, border-color .2s ease;
+  }
+  .btn:hover{ transform:translateY(-1px); border-color:rgba(232,238,242,0.18); }
+  .btn:active{ transform:translateY(0); }
+  .btn.primary{
+    background:var(--mode-color);
+    color:var(--ink);
+    border-color:transparent;
+    min-width:150px;
+  }
+  .btn.ghost{ background:transparent; }
+  .btn svg{ vertical-align:-3px; margin-right:6px; }
+
+  /* Session dots */
+  .sessions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--text-dim);
+    margin-bottom:6px;
+  }
+  .pips{ display:flex; gap:6px; }
+  .pip{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .pip.done{ background:var(--amber); border-color:var(--amber); }
+
+  .reset-day{
+    background:none; border:none; color:var(--text-dim);
+    font-family:'IBM Plex Mono', monospace; font-size:11px;
+    text-decoration:underline; text-underline-offset:3px;
+    cursor:pointer; margin-top:10px;
+  }
+  .reset-day:hover{ color:var(--text); }
+
+  footer{
+    margin-top:44px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--text-dim);
+    text-align:center;
+    letter-spacing:.02em;
+  }
+
+  .sr-only{
+    position:absolute; width:1px; height:1px;
+    padding:0; margin:-1px; overflow:hidden;
+    clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .progress, .mode-btn, .btn{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow"><span class="dot" id="eyebrowDot"></span> PET Saúde Digital &middot; Gat 01</div>
+  <h1>IST <span class="unit">Timer</span></h1>
+  <p class="subtitle">Cronômetro de sessões de foco e pausa para o grupo de trabalho. Escolha o modo, inicie e acompanhe o ciclo do dia.</p>
+</header>
+
+<nav class="modes" role="tablist" aria-label="Modo da sessão">
+  <button class="mode-btn active" data-mode="focus" data-minutes="25" role="tab" aria-selected="true">Foco · 25</button>
+  <button class="mode-btn" data-mode="short" data-minutes="5" role="tab" aria-selected="false">Pausa · 5</button>
+  <button class="mode-btn" data-mode="long" data-minutes="15" role="tab" aria-selected="false">Pausa longa · 15</button>
+</nav>
+
+<div class="dial-wrap">
+  <svg class="dial" viewBox="0 0 200 200" aria-hidden="true">
+    <g class="ticks" id="ticks"></g>
+    <circle class="track" cx="100" cy="100" r="88"></circle>
+    <circle class="progress" id="progressRing" cx="100" cy="100" r="88"
+      stroke-dasharray="552.9" stroke-dashoffset="0"></circle>
+  </svg>
+  <div class="dial-center">
+    <div class="time" id="timeDisplay" aria-live="polite">25:00</div>
+    <div class="state-label" id="stateLabel">Pronto para focar</div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn ghost" id="resetBtn" aria-label="Reiniciar sessão atual">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+    Reiniciar
+  </button>
+  <button class="btn primary" id="startBtn">
+    <span id="playIconWrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+    <span id="startLabel">Iniciar</span>
+  </button>
+</div>
+
+<div class="sessions">
+  <span id="sessionCount">0 sessões de foco hoje</span>
+  <div class="pips" id="pips" aria-hidden="true"></div>
+</div>
+<button class="reset-day" id="resetDayBtn">Zerar contagem do dia</button>
+
+<footer>Gat 01 &nbsp;·&nbsp; espaço para iniciar/pausar &nbsp;·&nbsp; “r” para reiniciar</footer>
+
+<script>
+(function(){
+  const MODES = {
+    focus: { minutes: 25, color: '#f2a93b', dim: 'rgba(242,169,59,0.16)', label: 'Foco em andamento', ready: 'Pronto para focar' },
+    short: { minutes: 5,  color: '#8fd7c9', dim: 'rgba(143,215,201,0.16)', label: 'Pausa curta', ready: 'Hora de respirar' },
+    long:  { minutes: 15, color: '#a99bf0', dim: 'rgba(169,155,240,0.16)', label: 'Pausa longa', ready: 'Pausa longa disponível' }
+  };
+
+  const root = document.documentElement.style;
+  const timeDisplay = document.getElementById('timeDisplay');
+  const stateLabel = document.getElementById('stateLabel');
+  const startBtn = document.getElementById('startBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const resetDayBtn = document.getElementById('resetDayBtn');
+  const modeButtons = document.querySelectorAll('.mode-btn');
+  const progressRing = document.getElementById('progressRing');
+  const sessionCountEl = document.getElementById('sessionCount');
+  const pipsEl = document.getElementById('pips');
+  const ticksG = document.getElementById('ticks');
+
+  const RADIUS = 88;
+  const CIRC = 2 * Math.PI * RADIUS;
+  progressRing.style.strokeDasharray = CIRC.toFixed(1);
+
+  // Draw stopwatch-style bezel ticks
+  const cx = 100, cy = 100, rOuter = 96, rInnerMinor = 91, rInnerMajor = 88;
+  for(let i=0; i<60; i++){
+    const angle = (i / 60) * 2 * Math.PI;
+    const major = i % 5 === 0;
+    const rInner = major ? rInnerMajor : rInnerMinor;
+    const x1 = cx + rInner * Math.cos(angle);
+    const y1 = cy + rInner * Math.sin(angle);
+    const x2 = cx + rOuter * Math.cos(angle);
+    const y2 = cy + rOuter * Math.sin(angle);
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', x1.toFixed(2));
+    line.setAttribute('y1', y1.toFixed(2));
+    line.setAttribute('x2', x2.toFixed(2));
+    line.setAttribute('y2', y2.toFixed(2));
+    line.setAttribute('class', major ? 'major' : '');
+    line.setAttribute('stroke-width', major ? '1.4' : '0.8');
+    ticksG.appendChild(line);
+  }
+
+  let currentMode = 'focus';
+  let totalSeconds = MODES.focus.minutes * 60;
+  let remaining = totalSeconds;
+  let running = false;
+  let intervalId = null;
+
+  const todayKey = () => 'ist-timer-' + new Date().toISOString().slice(0,10);
+
+  function loadSessions(){
+    const raw = localStorage.getItem(todayKey());
+    return raw ? parseInt(raw, 10) : 0;
+  }
+  function saveSessions(n){ localStorage.setItem(todayKey(), String(n)); }
+
+  function renderPips(count){
+    pipsEl.innerHTML = '';
+    const total = Math.max(count, 4);
+    for(let i=0;i<total;i++){
+      const el = document.createElement('div');
+      el.className = 'pip' + (i < count ? ' done' : '');
+      pipsEl.appendChild(el);
+    }
+  }
+
+  function updateSessionUI(){
+    const count = loadSessions();
+    sessionCountEl.textContent = count + (count === 1 ? ' sessão de foco hoje' : ' sessões de foco hoje');
+    renderPips(count);
+  }
+
+  function applyModeColor(mode){
+    const m = MODES[mode];
+    root.setProperty('--mode-color', m.color);
+    root.setProperty('--mode-dim', m.dim);
+  }
+
+  function setMode(mode, opts){
+    opts = opts || {};
+    currentMode = mode;
+    const m = MODES[mode];
+    totalSeconds = m.minutes * 60;
+    remaining = totalSeconds;
+    applyModeColor(mode);
+    stateLabel.textContent = m.ready;
+    modeButtons.forEach(btn => {
+      const active = btn.dataset.mode === mode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    if(!opts.keepRunning){ stop(); }
+    render();
+  }
+
+  function format(s){
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  }
+
+  function render(){
+    timeDisplay.textContent = format(remaining);
+    const fraction = remaining / totalSeconds;
+    const offset = CIRC * (1 - fraction);
+    progressRing.style.strokeDashoffset = offset.toFixed(1);
+    document.title = (running ? format(remaining) + ' · ' : '') + 'IST Timer · PET Gat 01';
+  }
+
+  function tick(){
+    remaining -= 1;
+    if(remaining <= 0){
+      remaining = 0;
+      render();
+      completeSession();
+      return;
+    }
+    render();
+  }
+
+  function completeSession(){
+    stop();
+    stateLabel.textContent = 'Sessão concluída';
+    beep();
+    if(currentMode === 'focus'){
+      const count = loadSessions() + 1;
+      saveSessions(count);
+      updateSessionUI();
+    }
+  }
+
+  function beep(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 660;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.55);
+    }catch(e){ /* audio not available, fail silently */ }
+  }
+
+  const playIconWrap = document.getElementById('playIconWrap');
+  const startLabel = document.getElementById('startLabel');
+  const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
+
+  function start(){
+    if(running) return;
+    running = true;
+    playIconWrap.innerHTML = ICON_PAUSE;
+    startLabel.textContent = 'Pausar';
+    stateLabel.textContent = MODES[currentMode].label;
+    intervalId = setInterval(tick, 1000);
+  }
+
+  function stop(){
+    running = false;
+    clearInterval(intervalId);
+    playIconWrap.innerHTML = ICON_PLAY;
+    startLabel.textContent = 'Iniciar';
+  }
+
+  function toggleStart(){
+    if(running){ stop(); stateLabel.textContent = 'Pausado'; }
+    else { start(); }
+  }
+
+  function resetCurrent(){
+    stop();
+    remaining = totalSeconds;
+    stateLabel.textContent = MODES[currentMode].ready;
+    render();
+  }
+
+  startBtn.addEventListener('click', toggleStart);
+  resetBtn.addEventListener('click', resetCurrent);
+  resetDayBtn.addEventListener('click', () => { saveSessions(0); updateSessionUI(); });
+
+  modeButtons.forEach(btn => {
+    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if(e.target.tagName === 'INPUT') return;
+    if(e.code === 'Space'){ e.preventDefault(); toggleStart(); }
+    if(e.key === 'r' || e.key === 'R'){ resetCurrent(); }
+  });
+
+  applyModeColor(currentMode);
+  updateSessionUI();
+  render();
+})();
+</script>
+</body>
+</html>
