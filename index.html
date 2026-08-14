@@ -3,484 +3,647 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IST Timer · PET Gat 01</title>
-<meta name="description" content="Cronômetro de sessões de foco e pausa — PET Saúde Digital, Gat 01.">
+<title>ISTime · Vários testes, um só controle</title>
+<meta name="description" content="ISTime — o aplicativo que permite cronometrar vários testes rápidos para IST ao mesmo tempo, garantindo o tempo correto de leitura e mais segurança na rotina de profissionais de saúde.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#10151b;
-    --ink-2:#161d25;
-    --panel:#1b232c;
-    --line: rgba(232,238,242,0.08);
-    --text:#e8eef2;
-    --text-dim:#8a96a3;
-    --amber:#f2a93b;
-    --amber-dim: rgba(242,169,59,0.16);
-    --mint:#8fd7c9;
-    --mint-dim: rgba(143,215,201,0.16);
-    --violet:#a99bf0;
-    --violet-dim: rgba(169,155,240,0.16);
-    --danger:#e2604f;
-    --radius:18px;
-    --mode-color: var(--amber);
-    --mode-dim: var(--amber-dim);
+    --bg:#f2f6fb;
+    --bg-soft:#e8f0f9;
+    --white:#ffffff;
+    --navy:#0f1e3d;
+    --navy-2:#16294f;
+    --ink-soft:#54617a;
+    --magenta:#d6237e;
+    --magenta-dark:#b31866;
+    --magenta-dim:rgba(214,35,126,0.09);
+    --cyan:#2ea3e0;
+    --cyan-dim:rgba(46,163,224,0.1);
+    --violet:#7c5cf0;
+    --violet-dim:rgba(124,92,240,0.1);
+    --line:rgba(15,30,61,0.09);
+    --shadow: 0 20px 45px -20px rgba(15,30,61,0.28);
   }
-
   *{box-sizing:border-box;}
-  html,body{height:100%;}
+  html{scroll-behavior:smooth;}
   body{
     margin:0;
-    min-height:100vh;
     background:
-      radial-gradient(1100px 600px at 15% -10%, rgba(242,169,59,0.07), transparent 60%),
-      radial-gradient(900px 700px at 100% 110%, rgba(143,215,201,0.06), transparent 55%),
-      var(--ink);
-    color:var(--text);
-    font-family:'Space Grotesk', system-ui, sans-serif;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    padding:32px 20px 48px;
+      radial-gradient(900px 500px at 85% -8%, rgba(46,163,224,0.10), transparent 55%),
+      radial-gradient(800px 500px at -5% 15%, rgba(214,35,126,0.08), transparent 55%),
+      var(--bg);
+    color:var(--navy);
+    font-family:'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
   }
+  a{ color:inherit; text-decoration:none; }
+  .wrap{ max-width:1140px; margin:0 auto; padding:0 24px; }
+  h1,h2,h3{ font-family:'Poppins', sans-serif; margin:0; }
+  ::selection{ background:var(--magenta-dim); }
 
-  a{color:inherit;}
-
-  .eyebrow{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    letter-spacing:.16em;
-    text-transform:uppercase;
-    color:var(--text-dim);
-    display:flex;
-    align-items:center;
-    gap:8px;
-    margin-bottom:10px;
-  }
-  .eyebrow .dot{
-    width:6px;height:6px;border-radius:50%;
-    background:var(--mode-color);
-    transition:background .3s ease;
-    box-shadow:0 0 0 3px var(--mode-dim);
-  }
-
-  h1{
-    font-size:clamp(28px, 5vw, 40px);
-    font-weight:700;
-    letter-spacing:-0.02em;
-    margin:0 0 6px;
-  }
-  h1 .unit{ color: var(--mode-color); transition:color .3s ease; }
-
-  .subtitle{
-    color:var(--text-dim);
-    font-size:14px;
-    margin:0 0 36px;
-    text-align:center;
-    max-width:420px;
-    line-height:1.5;
-  }
-
-  header{ display:flex; flex-direction:column; align-items:center; text-align:center; }
-
-  /* Mode tabs */
-  .modes{
-    display:flex;
-    gap:6px;
-    background:var(--panel);
-    border:1px solid var(--line);
-    padding:5px;
+  /* ---------- Header ---------- */
+  header{ padding:26px 0 10px; }
+  .nav{ display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand .mark{ width:46px; height:46px; display:block; }
+  .brand .word{ font-family:'Poppins', sans-serif; font-weight:700; font-size:22px; letter-spacing:-0.01em; }
+  .brand .word .ist{ color:var(--navy); }
+  .brand .word .ime{ color:var(--cyan); }
+  .nav-cta{
+    background:var(--navy);
+    color:#fff;
+    font-weight:600;
+    font-size:13.5px;
+    padding:11px 20px;
     border-radius:999px;
-    margin-bottom:36px;
+    white-space:nowrap;
   }
-  .mode-btn{
-    appearance:none;
-    border:none;
-    background:transparent;
-    color:var(--text-dim);
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    letter-spacing:.04em;
-    padding:9px 16px;
-    border-radius:999px;
-    cursor:pointer;
-    transition:background .2s ease, color .2s ease;
-  }
-  .mode-btn:hover{ color:var(--text); }
-  .mode-btn.active{
-    background:var(--mode-color);
-    color:var(--ink);
-    font-weight:600;
-  }
-  .mode-btn:focus-visible, button:focus-visible, input:focus-visible{
-    outline:2px solid var(--mode-color);
-    outline-offset:2px;
-  }
+  .nav-cta:hover{ background:var(--navy-2); }
 
-  /* Dial */
-  .dial-wrap{
-    position:relative;
-    width:min(320px, 78vw);
-    height:min(320px, 78vw);
-    margin-bottom:30px;
+  /* ---------- Hero ---------- */
+  .hero{ padding:52px 0 34px; }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:48px;
+    align-items:center;
   }
-  svg.dial{ width:100%; height:100%; display:block; transform:rotate(-90deg); }
-  .track{ fill:none; stroke:var(--line); stroke-width:3; }
-  .progress{
-    fill:none;
-    stroke:var(--mode-color);
-    stroke-width:3;
-    stroke-linecap:round;
-    transition:stroke-dashoffset .25s linear, stroke .3s ease;
-  }
-  .ticks line{ stroke:var(--line); }
-  .ticks line.major{ stroke:var(--text-dim); }
-
-  .dial-center{
-    position:absolute; inset:0;
-    display:flex; flex-direction:column;
-    align-items:center; justify-content:center;
-    gap:6px;
-  }
-  .time{
-    font-family:'IBM Plex Mono', monospace;
-    font-variant-numeric:tabular-nums;
-    font-weight:600;
-    font-size:clamp(44px, 11vw, 60px);
-    letter-spacing:0.01em;
-    line-height:1;
-    font-feature-settings:"tnum";
-  }
-  .state-label{
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    letter-spacing:.14em;
-    text-transform:uppercase;
-    color:var(--mode-color);
-    transition:color .3s ease;
-  }
-
-  /* Controls */
-  .controls{
-    display:flex;
-    gap:14px;
-    margin-bottom:34px;
-  }
-  .btn{
-    appearance:none;
-    border:1px solid var(--line);
-    background:var(--panel);
-    color:var(--text);
-    font-family:'Space Grotesk', sans-serif;
-    font-weight:600;
-    font-size:14px;
-    padding:13px 26px;
-    border-radius:12px;
-    cursor:pointer;
-    transition:transform .12s ease, background .2s ease, border-color .2s ease;
-  }
-  .btn:hover{ transform:translateY(-1px); border-color:rgba(232,238,242,0.18); }
-  .btn:active{ transform:translateY(0); }
-  .btn.primary{
-    background:var(--mode-color);
-    color:var(--ink);
-    border-color:transparent;
-    min-width:150px;
-  }
-  .btn.ghost{ background:transparent; }
-  .btn svg{ vertical-align:-3px; margin-right:6px; }
-
-  /* Session dots */
-  .sessions{
-    display:flex;
+  .banner{
+    display:inline-flex;
     align-items:center;
     gap:10px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:12px;
-    color:var(--text-dim);
-    margin-bottom:6px;
+    background:var(--navy);
+    color:#fff;
+    font-family:'Poppins', sans-serif;
+    font-weight:600;
+    font-size:12.5px;
+    letter-spacing:.01em;
+    padding:11px 18px;
+    border-radius:12px;
+    margin-bottom:22px;
   }
-  .pips{ display:flex; gap:6px; }
-  .pip{
-    width:9px; height:9px; border-radius:50%;
-    background:var(--line);
+  .banner strong{ color:#7fd9ff; font-weight:700; }
+  .banner svg{ flex:none; }
+
+  .hero h1{
+    font-size:clamp(30px, 4vw, 44px);
+    font-weight:700;
+    line-height:1.14;
+    letter-spacing:-0.015em;
+    color:var(--navy);
+  }
+  .hero h1 .accent{ color:var(--magenta); }
+
+  .hero p.lead{
+    margin:22px 0 30px;
+    font-size:16px;
+    line-height:1.7;
+    color:var(--ink-soft);
+    max-width:480px;
+  }
+  .hero p.lead b{ color:var(--navy); font-weight:600; }
+  .hero p.lead .em{ color:var(--magenta); font-weight:600; }
+
+  .hero-ctas{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:30px; }
+  .btn-primary{
+    display:inline-flex; align-items:center; gap:9px;
+    background:linear-gradient(120deg, var(--magenta), var(--cyan));
+    color:#fff; font-family:'Poppins',sans-serif; font-weight:600; font-size:14.5px;
+    padding:15px 26px; border-radius:14px;
+    box-shadow:0 14px 28px -12px rgba(214,35,126,0.45);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 18px 32px -12px rgba(214,35,126,0.5); }
+  .btn-secondary{
+    display:inline-flex; align-items:center; gap:8px;
+    color:var(--navy); font-weight:600; font-size:14.5px;
+    padding:15px 6px; border-bottom:2px solid var(--line);
+  }
+  .btn-secondary:hover{ border-color:var(--navy); }
+
+  .trust-row{ display:flex; align-items:center; gap:18px; color:var(--ink-soft); font-size:12.5px; }
+  .trust-row .divider{ width:1px; height:16px; background:var(--line); }
+  .trust-row span{ display:flex; align-items:center; gap:6px; }
+
+  /* ---------- Phone mockup ---------- */
+  .phone-stage{ display:flex; justify-content:center; position:relative; }
+  .phone-stage::before{
+    content:"";
+    position:absolute; width:340px; height:340px;
+    background:radial-gradient(circle, rgba(46,163,224,0.16), transparent 70%);
+    filter:blur(10px); z-index:0;
+  }
+  .phone{
+    position:relative; z-index:1;
+    width:290px;
+    background:var(--navy);
+    border-radius:42px;
+    padding:14px;
+    box-shadow:var(--shadow);
+  }
+  .phone .notch{
+    width:90px; height:20px; background:var(--navy);
+    border-radius:0 0 14px 14px;
+    margin:0 auto; position:relative; top:0;
+  }
+  .screen{
+    background:linear-gradient(180deg, #fbfdff, #f2f7fc);
+    border-radius:30px;
+    padding:20px 16px 18px;
+    min-height:470px;
+    display:flex; flex-direction:column;
+  }
+  .screen .clock{ font-family:'Poppins',sans-serif; font-size:12px; font-weight:600; color:var(--navy); text-align:center; margin-bottom:6px; }
+  .screen-head{ display:flex; flex-direction:column; align-items:center; margin-bottom:16px; }
+  .screen-head .mark{ width:40px; height:40px; margin-bottom:6px; }
+  .screen-head .word{ font-family:'Poppins',sans-serif; font-weight:700; font-size:16px; }
+  .screen-head .word .ist{ color:var(--navy); }
+  .screen-head .word .ime{ color:var(--cyan); }
+
+  .timer-list{ display:flex; flex-direction:column; gap:9px; flex:1; overflow:hidden; }
+  .timer-row{
+    background:#fff; border:1px solid var(--line);
+    border-radius:14px; padding:10px 12px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:8px;
+    animation:rowIn .35s ease both;
+  }
+  @keyframes rowIn{ from{ opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+  .timer-row .info{ min-width:0; }
+  .timer-row .name{ font-family:'Poppins',sans-serif; font-weight:600; font-size:12.5px; color:var(--navy); }
+  .timer-row .status{ font-size:9.5px; color:var(--ink-soft); margin:1px 0 3px; }
+  .timer-row .clock-num{ font-family:'Poppins',sans-serif; font-weight:700; font-size:16px; font-variant-numeric:tabular-nums; }
+  .timer-row .actions{ display:flex; align-items:center; gap:6px; flex:none; }
+  .row-btn{
+    width:28px; height:28px; border-radius:50%; border:none;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; cursor:pointer; flex:none;
+  }
+  .row-btn.trash{ background:transparent; color:#b7c0d1; width:22px; height:22px; }
+  .row-btn.trash:hover{ color:var(--magenta); }
+
+  .add-timer{
+    margin-top:12px;
+    background:var(--navy);
+    color:#fff; border:none;
+    font-family:'Poppins',sans-serif; font-weight:600; font-size:12.5px;
+    padding:12px; border-radius:12px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .add-timer:hover{ background:var(--navy-2); }
+  .add-timer:focus-visible, .row-btn:focus-visible, .btn-primary:focus-visible, .btn-secondary:focus-visible, .nav-cta:focus-visible{
+    outline:2px solid var(--cyan); outline-offset:2px;
+  }
+
+  /* ---------- Sections shared ---------- */
+  section{ padding:46px 0; }
+  .eyebrow{
+    font-family:'Poppins',sans-serif; font-weight:600; font-size:11.5px;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--magenta);
+    margin-bottom:10px;
+  }
+  .section-head{ max-width:560px; margin-bottom:34px; }
+  .section-head h2{ font-size:clamp(24px,3vw,30px); font-weight:700; letter-spacing:-0.01em; }
+  .section-head p{ color:var(--ink-soft); font-size:15px; line-height:1.6; margin-top:10px; }
+
+  /* Benefits */
+  .benefits{ display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; }
+  .benefit-card{
+    background:var(--white); border:1px solid var(--line); border-radius:18px;
+    padding:24px 20px;
+  }
+  .benefit-card .icon{
+    width:44px; height:44px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:16px;
+  }
+  .benefit-card:nth-child(1) .icon{ background:var(--cyan-dim); color:var(--cyan); }
+  .benefit-card:nth-child(2) .icon{ background:var(--magenta-dim); color:var(--magenta); }
+  .benefit-card:nth-child(3) .icon{ background:var(--violet-dim); color:var(--violet); }
+  .benefit-card:nth-child(4) .icon{ background:var(--cyan-dim); color:var(--cyan); }
+  .benefit-card h3{ font-size:15.5px; font-weight:600; margin-bottom:6px; }
+  .benefit-card p{ font-size:13.3px; color:var(--ink-soft); line-height:1.55; margin:0; }
+
+  /* Audience */
+  .audience{
+    background:var(--navy);
+    border-radius:26px;
+    padding:38px 36px;
+    color:#fff;
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:28px;
+    align-items:center;
+  }
+  .audience .icon-badge{
+    width:58px; height:58px; border-radius:16px;
+    background:rgba(255,255,255,0.1);
+    display:flex; align-items:center; justify-content:center; flex:none;
+  }
+  .audience h3{
+    font-family:'Poppins',sans-serif; font-weight:600; font-size:12.5px;
+    letter-spacing:.1em; text-transform:uppercase; color:#8fd7ee;
+    margin-bottom:14px;
+  }
+  .audience-list{
+    display:grid; grid-template-columns:repeat(3, auto); gap:10px 30px;
+    list-style:none; padding:0; margin:0;
+  }
+  .audience-list li{ display:flex; align-items:center; gap:8px; font-size:14.5px; font-weight:500; }
+  .audience-list li svg{ flex:none; color:var(--cyan); }
+
+  /* Download */
+  .download{
+    background:linear-gradient(120deg, rgba(214,35,126,0.06), rgba(46,163,224,0.08));
     border:1px solid var(--line);
+    border-radius:26px;
+    padding:40px 36px;
+    display:grid;
+    grid-template-columns:1.2fr auto;
+    gap:32px;
+    align-items:center;
   }
-  .pip.done{ background:var(--amber); border-color:var(--amber); }
-
-  .reset-day{
-    background:none; border:none; color:var(--text-dim);
-    font-family:'IBM Plex Mono', monospace; font-size:11px;
-    text-decoration:underline; text-underline-offset:3px;
-    cursor:pointer; margin-top:10px;
+  .download h2{ font-size:26px; font-weight:700; margin-bottom:10px; }
+  .download p{ color:var(--ink-soft); font-size:14.5px; margin-bottom:22px; }
+  .store-row{ display:flex; gap:12px; flex-wrap:wrap; }
+  .store-btn{
+    display:flex; align-items:center; gap:10px;
+    background:var(--navy); color:#fff;
+    padding:11px 18px; border-radius:12px;
+    font-size:13px;
   }
-  .reset-day:hover{ color:var(--text); }
+  .store-btn small{ display:block; font-size:9.5px; color:#9fb2d1; }
+  .store-btn strong{ font-family:'Poppins',sans-serif; font-size:13.5px; font-weight:600; }
+  .store-btn:hover{ background:var(--navy-2); }
 
+  .qr-block{ display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .qr-box{
+    width:128px; height:128px; background:#fff; border:1px solid var(--line);
+    border-radius:16px; padding:10px; box-shadow:var(--shadow);
+  }
+  .qr-box svg{ width:100%; height:100%; }
+  .qr-label{ font-size:11.5px; color:var(--ink-soft); text-align:center; max-width:150px; line-height:1.4; }
+
+  /* Footer */
   footer{
-    margin-top:44px;
-    font-family:'IBM Plex Mono', monospace;
-    font-size:11px;
-    color:var(--text-dim);
-    text-align:center;
-    letter-spacing:.02em;
+    border-top:1px solid var(--line);
+    padding:26px 0 30px;
   }
-
-  .sr-only{
-    position:absolute; width:1px; height:1px;
-    padding:0; margin:-1px; overflow:hidden;
-    clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  .foot-row{
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:18px;
   }
+  .foot-item{ display:flex; align-items:center; gap:10px; font-size:13px; color:var(--ink-soft); max-width:280px; }
+  .foot-item svg{ flex:none; color:var(--magenta); }
+  .foot-item b{ color:var(--navy); }
+  .foot-item.share{ color:var(--navy); font-weight:600; cursor:default; }
+  .credit{ text-align:center; font-size:11.5px; color:var(--ink-soft); margin-top:20px; }
 
+  @media (max-width: 900px){
+    .hero-grid{ grid-template-columns:1fr; }
+    .phone-stage{ order:-1; margin-bottom:8px; }
+    .benefits{ grid-template-columns:repeat(2,1fr); }
+    .audience{ grid-template-columns:1fr; text-align:left; }
+    .audience-list{ grid-template-columns:repeat(2, auto); }
+    .download{ grid-template-columns:1fr; text-align:center; }
+    .download .store-row{ justify-content:center; }
+    .qr-block{ margin:0 auto; }
+    .foot-row{ flex-direction:column; align-items:flex-start; }
+  }
+  @media (max-width: 520px){
+    .benefits{ grid-template-columns:1fr; }
+    .audience-list{ grid-template-columns:1fr; }
+  }
   @media (prefers-reduced-motion: reduce){
-    .progress, .mode-btn, .btn{ transition:none; }
+    .timer-row{ animation:none; }
+    html{ scroll-behavior:auto; }
   }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="eyebrow"><span class="dot" id="eyebrowDot"></span> PET Saúde Digital &middot; Gat 01</div>
-  <h1>IST <span class="unit">Timer</span></h1>
-  <p class="subtitle">Cronômetro de sessões de foco e pausa para o grupo de trabalho. Escolha o modo, inicie e acompanhe o ciclo do dia.</p>
+  <div class="wrap nav">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 100 100" fill="none">
+        <defs>
+          <linearGradient id="logoGrad" x1="10" y1="10" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#d6237e"/>
+            <stop offset="1" stop-color="#2ea3e0"/>
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="54" r="38" fill="var(--navy)"/>
+        <circle cx="50" cy="54" r="38" stroke="url(#logoGrad)" stroke-width="6"/>
+        <rect x="42" y="8" width="16" height="10" rx="4" fill="url(#logoGrad)"/>
+        <line x1="50" y1="54" x2="50" y2="32" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <line x1="50" y1="54" x2="66" y2="54" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="50" cy="54" r="3.5" fill="#fff"/>
+      </svg>
+      <div class="word"><span class="ist">IST</span><span class="ime">ime</span></div>
+    </div>
+    <a class="nav-cta" href="#download">Baixar app</a>
+  </div>
 </header>
 
-<nav class="modes" role="tablist" aria-label="Modo da sessão">
-  <button class="mode-btn active" data-mode="focus" data-minutes="25" role="tab" aria-selected="true">Foco · 25</button>
-  <button class="mode-btn" data-mode="short" data-minutes="5" role="tab" aria-selected="false">Pausa · 5</button>
-  <button class="mode-btn" data-mode="long" data-minutes="15" role="tab" aria-selected="false">Pausa longa · 15</button>
-</nav>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="banner">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-4z"/></svg>
+        Controle vários testes. Ganhe tempo. <strong>Evite erros.</strong>
+      </div>
 
-<div class="dial-wrap">
-  <svg class="dial" viewBox="0 0 200 200" aria-hidden="true">
-    <g class="ticks" id="ticks"></g>
-    <circle class="track" cx="100" cy="100" r="88"></circle>
-    <circle class="progress" id="progressRing" cx="100" cy="100" r="88"
-      stroke-dasharray="552.9" stroke-dashoffset="0"></circle>
-  </svg>
-  <div class="dial-center">
-    <div class="time" id="timeDisplay" aria-live="polite">25:00</div>
-    <div class="state-label" id="stateLabel">Pronto para focar</div>
+      <h1>Mais organização.<br>Mais segurança.<br><span class="accent">Mais cuidado.</span></h1>
+
+      <p class="lead">
+        O <b>ISTime</b> é o aplicativo que permite <span class="em">cronometrar vários testes rápidos para IST</span> ao mesmo tempo, garantindo o tempo correto de leitura e mais segurança na sua rotina.
+      </p>
+
+      <div class="hero-ctas">
+        <a class="btn-primary" href="#download">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 3v13m0 0l-5-5m5 5l5-5"/><path d="M5 21h14"/></svg>
+          Baixar gratuitamente
+        </a>
+        <a class="btn-secondary" href="#como-funciona">Ver como funciona →</a>
+      </div>
+
+      <div class="trust-row">
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 3.5l-1.6 1.6a5 5 0 00-7.8 0L6.5 3.5 5 5l1.6 1.6a5 5 0 000 7.8L5 16l1.5 1.5 1.6-1.6a5 5 0 007.8 0l1.6 1.6L19 16l-1.6-1.6a5 5 0 000-7.8L19 5l-1.5-1.5z"/></svg> Android e iOS</span>
+        <div class="divider"></div>
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg> Grátis para baixar</span>
+      </div>
+    </div>
+
+    <div class="phone-stage" id="como-funciona">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="clock" id="phoneClock">08:30</div>
+          <div class="screen-head">
+            <svg class="mark" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="54" r="38" fill="var(--navy)"/>
+              <circle cx="50" cy="54" r="38" stroke="url(#logoGrad)" stroke-width="6"/>
+              <rect x="42" y="8" width="16" height="10" rx="4" fill="url(#logoGrad)"/>
+              <line x1="50" y1="54" x2="50" y2="32" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+              <line x1="50" y1="54" x2="66" y2="54" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="50" cy="54" r="3.5" fill="#fff"/>
+            </svg>
+            <div class="word"><span class="ist">IST</span><span class="ime">ime</span></div>
+          </div>
+          <div class="timer-list" id="timerList"></div>
+          <button class="add-timer" id="addTimerBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Novo timer
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
-</div>
+</section>
 
-<div class="controls">
-  <button class="btn ghost" id="resetBtn" aria-label="Reiniciar sessão atual">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-    Reiniciar
-  </button>
-  <button class="btn primary" id="startBtn">
-    <span id="playIconWrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
-    <span id="startLabel">Iniciar</span>
-  </button>
-</div>
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Por que usar o ISTime</div>
+      <h2>Feito para a rotina de quem aplica testes rápidos</h2>
+      <p>Cada recurso existe para reduzir o risco de erro humano na etapa mais sensível do teste: contar o tempo certo, para cada amostra, sem trocar ou esquecer nenhuma.</p>
+    </div>
+    <div class="benefits">
+      <div class="benefit-card">
+        <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        <h3>Vários timers simultâneos</h3>
+        <p>Inicie e acompanhe múltiplos testes ao mesmo tempo, cada um com seu próprio cronômetro.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <h3>Mais precisão</h3>
+        <p>Evite erros e esquecimentos no tempo de leitura de cada amostra.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10 18h4"/></svg></div>
+        <h3>Simples e intuitivo</h3>
+        <p>Interface prática, pensada para o ritmo da rotina de trabalho.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-4z"/></svg></div>
+        <h3>Mais segurança</h3>
+        <p>Respeite o tempo correto de cada teste e garanta resultados confiáveis.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-<div class="sessions">
-  <span id="sessionCount">0 sessões de foco hoje</span>
-  <div class="pips" id="pips" aria-hidden="true"></div>
-</div>
-<button class="reset-day" id="resetDayBtn">Zerar contagem do dia</button>
+<section>
+  <div class="wrap">
+    <div class="audience">
+      <div class="icon-badge">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      </div>
+      <div>
+        <h3>Para profissionais que realizam testes rápidos</h3>
+        <ul class="audience-list">
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> Enfermeiros</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> Médicos</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> Farmacêuticos</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> Técnicos de enfermagem</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> Biomédicos</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> E todos que cuidam de pessoas</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
 
-<footer>Gat 01 &nbsp;·&nbsp; espaço para iniciar/pausar &nbsp;·&nbsp; “r” para reiniciar</footer>
+<section id="download">
+  <div class="wrap">
+    <div class="download">
+      <div>
+        <h2>Baixe gratuitamente</h2>
+        <p>Disponível para Android e iOS. Comece a organizar seus testes rápidos agora mesmo.</p>
+        <div class="store-row">
+          <a class="store-btn" href="#">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 4l16 8-16 8V4z"/></svg>
+            <span><small>Disponível no</small><strong>Google Play</strong></span>
+          </a>
+          <a class="store-btn" href="#">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 19h2"/></svg>
+            <span><small>Baixar na</small><strong>App Store</strong></span>
+          </a>
+        </div>
+      </div>
+      <div class="qr-block">
+        <div class="qr-box" aria-hidden="true">
+          <svg viewBox="0 0 100 100"><g fill="var(--navy)" id="qrPattern"></g></svg>
+        </div>
+        <div class="qr-label">Escaneie o QR Code e comece agora mesmo</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-row">
+      <div class="foot-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 10-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 000-7.8z"/></svg>
+        <span><b>Pequenas atitudes</b> fazem grande diferença no cuidado.</span>
+      </div>
+      <div class="foot-item">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        <span>Desenvolvido para apoiar profissionais e fortalecer a saúde pública.</span>
+      </div>
+      <div class="foot-item share">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        Compartilhe com sua equipe!
+      </div>
+    </div>
+    <div class="credit">ISTime — desenvolvido pelo PET Saúde Digital · Gat 01</div>
+  </div>
+</footer>
 
 <script>
 (function(){
-  const MODES = {
-    focus: { minutes: 25, color: '#f2a93b', dim: 'rgba(242,169,59,0.16)', label: 'Foco em andamento', ready: 'Pronto para focar' },
-    short: { minutes: 5,  color: '#8fd7c9', dim: 'rgba(143,215,201,0.16)', label: 'Pausa curta', ready: 'Hora de respirar' },
-    long:  { minutes: 15, color: '#a99bf0', dim: 'rgba(169,155,240,0.16)', label: 'Pausa longa', ready: 'Pausa longa disponível' }
-  };
-
-  const root = document.documentElement.style;
-  const timeDisplay = document.getElementById('timeDisplay');
-  const stateLabel = document.getElementById('stateLabel');
-  const startBtn = document.getElementById('startBtn');
-  const resetBtn = document.getElementById('resetBtn');
-  const resetDayBtn = document.getElementById('resetDayBtn');
-  const modeButtons = document.querySelectorAll('.mode-btn');
-  const progressRing = document.getElementById('progressRing');
-  const sessionCountEl = document.getElementById('sessionCount');
-  const pipsEl = document.getElementById('pips');
-  const ticksG = document.getElementById('ticks');
-
-  const RADIUS = 88;
-  const CIRC = 2 * Math.PI * RADIUS;
-  progressRing.style.strokeDasharray = CIRC.toFixed(1);
-
-  // Draw stopwatch-style bezel ticks
-  const cx = 100, cy = 100, rOuter = 96, rInnerMinor = 91, rInnerMajor = 88;
-  for(let i=0; i<60; i++){
-    const angle = (i / 60) * 2 * Math.PI;
-    const major = i % 5 === 0;
-    const rInner = major ? rInnerMajor : rInnerMinor;
-    const x1 = cx + rInner * Math.cos(angle);
-    const y1 = cy + rInner * Math.sin(angle);
-    const x2 = cx + rOuter * Math.cos(angle);
-    const y2 = cy + rOuter * Math.sin(angle);
-    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
-    line.setAttribute('x1', x1.toFixed(2));
-    line.setAttribute('y1', y1.toFixed(2));
-    line.setAttribute('x2', x2.toFixed(2));
-    line.setAttribute('y2', y2.toFixed(2));
-    line.setAttribute('class', major ? 'major' : '');
-    line.setAttribute('stroke-width', major ? '1.4' : '0.8');
-    ticksG.appendChild(line);
+  // ---- live clock in phone status bar ----
+  var clockEl = document.getElementById('phoneClock');
+  function paintClock(){
+    var now = new Date();
+    var h = String(now.getHours()).padStart(2,'0');
+    var m = String(now.getMinutes()).padStart(2,'0');
+    clockEl.textContent = h + ':' + m;
   }
+  paintClock();
+  setInterval(paintClock, 15000);
 
-  let currentMode = 'focus';
-  let totalSeconds = MODES.focus.minutes * 60;
-  let remaining = totalSeconds;
-  let running = false;
-  let intervalId = null;
-
-  const todayKey = () => 'ist-timer-' + new Date().toISOString().slice(0,10);
-
-  function loadSessions(){
-    const raw = localStorage.getItem(todayKey());
-    return raw ? parseInt(raw, 10) : 0;
-  }
-  function saveSessions(n){ localStorage.setItem(todayKey(), String(n)); }
-
-  function renderPips(count){
-    pipsEl.innerHTML = '';
-    const total = Math.max(count, 4);
-    for(let i=0;i<total;i++){
-      const el = document.createElement('div');
-      el.className = 'pip' + (i < count ? ' done' : '');
-      pipsEl.appendChild(el);
+  // ---- decorative QR-like pattern (not a functional code) ----
+  var qrG = document.getElementById('qrPattern');
+  var cells = 11, size = 100 / cells;
+  var seed = 42;
+  function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return (seed / 2147483648); }
+  for(var r=0; r<cells; r++){
+    for(var c=0; c<cells; c++){
+      var inFinder = (r<3 && c<3) || (r<3 && c>cells-4) || (r>cells-4 && c<3);
+      if(inFinder) continue;
+      if(rnd() > 0.58){
+        var rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+        rect.setAttribute('x', (c*size).toFixed(2));
+        rect.setAttribute('y', (r*size).toFixed(2));
+        rect.setAttribute('width', size.toFixed(2));
+        rect.setAttribute('height', size.toFixed(2));
+        qrG.appendChild(rect);
+      }
     }
   }
+  [[0,0],[0,cells-3],[cells-3,0]].forEach(function(pos){
+    var g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    var outer = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    outer.setAttribute('x', (pos[1]*size).toFixed(2));
+    outer.setAttribute('y', (pos[0]*size).toFixed(2));
+    outer.setAttribute('width', (size*3).toFixed(2));
+    outer.setAttribute('height', (size*3).toFixed(2));
+    outer.setAttribute('fill', 'var(--navy)');
+    var inner = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    inner.setAttribute('x', (pos[1]*size + size*0.7).toFixed(2));
+    inner.setAttribute('y', (pos[0]*size + size*0.7).toFixed(2));
+    inner.setAttribute('width', (size*1.6).toFixed(2));
+    inner.setAttribute('height', (size*1.6).toFixed(2));
+    inner.setAttribute('fill', '#fff');
+    var core = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    core.setAttribute('x', (pos[1]*size + size*1.15).toFixed(2));
+    core.setAttribute('y', (pos[0]*size + size*1.15).toFixed(2));
+    core.setAttribute('width', (size*0.9).toFixed(2));
+    core.setAttribute('height', (size*0.9).toFixed(2));
+    core.setAttribute('fill', 'var(--navy)');
+    qrG.appendChild(outer); qrG.appendChild(inner); qrG.appendChild(core);
+  });
 
-  function updateSessionUI(){
-    const count = loadSessions();
-    sessionCountEl.textContent = count + (count === 1 ? ' sessão de foco hoje' : ' sessões de foco hoje');
-    renderPips(count);
+  // ---- interactive phone mockup: several simultaneous test timers ----
+  var COLORS = ['#2ea3e0', '#d6237e', '#7c5cf0'];
+  var NAME_POOL = ['HIV','Sífilis','Hepatite B','Hepatite C','HBsAg','HCV','Teste rápido'];
+  var listEl = document.getElementById('timerList');
+  var addBtn = document.getElementById('addTimerBtn');
+  var uid = 0;
+
+  var timers = [
+    mk('HIV', 14*60+23, true, COLORS[0]),
+    mk('Sífilis', 9*60+47, true, COLORS[1]),
+    mk('Hepatite B', 2*60+31, true, COLORS[2]),
+    mk('Hepatite C', 11*60+5, true, COLORS[0])
+  ];
+
+  function mk(name, seconds, running, color){
+    uid++;
+    return { id: uid, name: name, seconds: seconds, running: running, color: color };
   }
 
-  function applyModeColor(mode){
-    const m = MODES[mode];
-    root.setProperty('--mode-color', m.color);
-    root.setProperty('--mode-dim', m.dim);
-  }
-
-  function setMode(mode, opts){
-    opts = opts || {};
-    currentMode = mode;
-    const m = MODES[mode];
-    totalSeconds = m.minutes * 60;
-    remaining = totalSeconds;
-    applyModeColor(mode);
-    stateLabel.textContent = m.ready;
-    modeButtons.forEach(btn => {
-      const active = btn.dataset.mode === mode;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-    if(!opts.keepRunning){ stop(); }
-    render();
-  }
-
-  function format(s){
-    const m = Math.floor(s / 60);
-    const sec = s % 60;
+  function fmt(s){
+    if(s < 0) s = 0;
+    var m = Math.floor(s/60), sec = s%60;
     return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
   }
 
-  function render(){
-    timeDisplay.textContent = format(remaining);
-    const fraction = remaining / totalSeconds;
-    const offset = CIRC * (1 - fraction);
-    progressRing.style.strokeDashoffset = offset.toFixed(1);
-    document.title = (running ? format(remaining) + ' · ' : '') + 'IST Timer · PET Gat 01';
-  }
+  function iconPlay(){ return '<svg width="13" height="13" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>'; }
+  function iconPause(){ return '<svg width="13" height="13" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>'; }
+  function iconTrash(){ return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>'; }
 
-  function tick(){
-    remaining -= 1;
-    if(remaining <= 0){
-      remaining = 0;
-      render();
-      completeSession();
+  function render(){
+    listEl.innerHTML = '';
+    if(timers.length === 0){
+      var empty = document.createElement('div');
+      empty.style.cssText = 'flex:1;display:flex;align-items:center;justify-content:center;color:#8a96ad;font-size:12px;text-align:center;padding:20px;';
+      empty.textContent = 'Nenhum timer em andamento. Toque em "Novo timer" para começar.';
+      listEl.appendChild(empty);
       return;
     }
+    timers.forEach(function(t){
+      var row = document.createElement('div');
+      row.className = 'timer-row';
+      var done = t.seconds <= 0;
+      var statusText = done ? 'Concluído' : (t.running ? 'Cronômetro em andamento' : 'Pausado');
+      row.innerHTML =
+        '<div class="info">' +
+          '<div class="name">' + t.name + '</div>' +
+          '<div class="status">' + statusText + '</div>' +
+          '<div class="clock-num" style="color:' + (done ? '#8a96ad' : t.color) + '">' + fmt(t.seconds) + '</div>' +
+        '</div>' +
+        '<div class="actions">' +
+          '<button class="row-btn play" style="background:' + (done ? '#c7cedb' : t.color) + '" aria-label="' + (t.running ? 'Pausar' : 'Iniciar') + ' timer de ' + t.name + '">' + (t.running && !done ? iconPause() : iconPlay()) + '</button>' +
+          '<button class="row-btn trash" aria-label="Remover timer de ' + t.name + '">' + iconTrash() + '</button>' +
+        '</div>';
+      row.querySelector('.play').addEventListener('click', function(){
+        if(done) return;
+        t.running = !t.running;
+        render();
+      });
+      row.querySelector('.trash').addEventListener('click', function(){
+        timers = timers.filter(function(x){ return x.id !== t.id; });
+        render();
+      });
+      listEl.appendChild(row);
+    });
+  }
+
+  addBtn.addEventListener('click', function(){
+    if(timers.length >= 6) return;
+    var used = timers.map(function(t){ return t.name; });
+    var options = NAME_POOL.filter(function(n){ return used.indexOf(n) === -1; });
+    var name = options.length ? options[Math.floor(Math.random()*options.length)] : 'Teste ' + (timers.length + 1);
+    var minutes = 8 + Math.floor(Math.random()*8);
+    var color = COLORS[timers.length % COLORS.length];
+    timers.push(mk(name, minutes*60, true, color));
     render();
-  }
-
-  function completeSession(){
-    stop();
-    stateLabel.textContent = 'Sessão concluída';
-    beep();
-    if(currentMode === 'focus'){
-      const count = loadSessions() + 1;
-      saveSessions(count);
-      updateSessionUI();
-    }
-  }
-
-  function beep(){
-    try{
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = 660;
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.55);
-    }catch(e){ /* audio not available, fail silently */ }
-  }
-
-  const playIconWrap = document.getElementById('playIconWrap');
-  const startLabel = document.getElementById('startLabel');
-  const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
-  const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>';
-
-  function start(){
-    if(running) return;
-    running = true;
-    playIconWrap.innerHTML = ICON_PAUSE;
-    startLabel.textContent = 'Pausar';
-    stateLabel.textContent = MODES[currentMode].label;
-    intervalId = setInterval(tick, 1000);
-  }
-
-  function stop(){
-    running = false;
-    clearInterval(intervalId);
-    playIconWrap.innerHTML = ICON_PLAY;
-    startLabel.textContent = 'Iniciar';
-  }
-
-  function toggleStart(){
-    if(running){ stop(); stateLabel.textContent = 'Pausado'; }
-    else { start(); }
-  }
-
-  function resetCurrent(){
-    stop();
-    remaining = totalSeconds;
-    stateLabel.textContent = MODES[currentMode].ready;
-    render();
-  }
-
-  startBtn.addEventListener('click', toggleStart);
-  resetBtn.addEventListener('click', resetCurrent);
-  resetDayBtn.addEventListener('click', () => { saveSessions(0); updateSessionUI(); });
-
-  modeButtons.forEach(btn => {
-    btn.addEventListener('click', () => setMode(btn.dataset.mode));
   });
 
-  document.addEventListener('keydown', (e) => {
-    if(e.target.tagName === 'INPUT') return;
-    if(e.code === 'Space'){ e.preventDefault(); toggleStart(); }
-    if(e.key === 'r' || e.key === 'R'){ resetCurrent(); }
-  });
+  setInterval(function(){
+    var changed = false;
+    timers.forEach(function(t){
+      if(t.running && t.seconds > 0){ t.seconds -= 1; changed = true; }
+      if(t.seconds <= 0 && t.running){ t.running = false; changed = true; }
+    });
+    if(changed) render();
+  }, 1000);
 
-  applyModeColor(currentMode);
-  updateSessionUI();
   render();
 })();
 </script>

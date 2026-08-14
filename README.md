@@ -1,6 +1,6 @@
-# IST Timer · PET Gat 01
+# ISTime · Landing page
 
-Cronômetro de foco/pausa em HTML/CSS/JS puro (sem build, sem dependências) — pronto para deploy estático na Vercel.
+Página de apresentação do aplicativo **ISTime** — cronometragem de múltiplos testes rápidos de IST (HIV, Sífilis, Hepatite B, Hepatite C etc.) para profissionais de saúde. HTML/CSS/JS puro (sem build, sem dependências) — pronto para deploy estático na Vercel.
 
 ## Estrutura
 ```
@@ -33,13 +33,15 @@ Siga os prompts (projeto novo, sem framework/"Other").
 4. Deploy.
 
 ## O que já está pronto
-- Três modos: Foco (25 min), Pausa curta (5 min), Pausa longa (15 min) — minutos editáveis direto no atributo `data-minutes` de cada botão em `index.html`.
-- Dial circular com marcações estilo cronômetro e progresso animado.
-- Atalhos de teclado: `Espaço` inicia/pausa, `R` reinicia a sessão atual.
-- Contagem de sessões de foco do dia, salva no `localStorage` do navegador (por dispositivo).
-- Aviso sonoro simples ao concluir uma sessão.
+- Hero com headline, descrição e CTAs ("Baixar gratuitamente" / "Ver como funciona").
+- Mockup de celular **interativo**: os timers (HIV, Sífilis, Hepatite B, Hepatite C...) contam o tempo de verdade a cada segundo, com botões de pausar/retomar, remover e adicionar novo timer — uma demonstração ao vivo do recurso principal do app.
+- Grade de benefícios (vários timers simultâneos, precisão, simplicidade, segurança).
+- Bloco "para quem é" com a lista de profissionais.
+- Seção de download com botões para Google Play / App Store e um QR code decorativo (padrão gerado localmente, não é um código funcional).
+- Rodapé com as mensagens da peça original e crédito ao PET Saúde Digital · Gat 01.
 
 ## Próximos passos sugeridos
-- Trocar o nome/número do grupo no cabeçalho (`PET Saúde Digital · Gat 01`) se precisar reaproveitar para outra turma.
-- Adicionar favicon e Open Graph image para compartilhamento.
-- Se quiser sincronizar sessões entre dispositivos, trocar o `localStorage` por um backend (ex.: Supabase, que você já usou no projeto de certificados).
+- Trocar os links `href="#"` dos botões de loja pelos links reais do Google Play e da App Store assim que o app for publicado.
+- Gerar um QR code real (apontando para a página ou para a loja) para substituir o padrão decorativo em `qrPattern`.
+- Adicionar favicon e imagem de Open Graph para compartilhamento em redes sociais.
+- Se quiser telas adicionais (ex.: "sobre o PET", "equipe"), dá para linkar a partir do menu superior.
